@@ -82,11 +82,7 @@ export const BudgetingMethodsModal: React.FC<BudgetingMethodsModalProps> = ({
 
   const handleApply = (methodId: BudgetingMethodType) => {
     applyBudgetingMethod(methodId);
-    setAppliedSuccess(true);
-    setTimeout(() => {
-      setAppliedSuccess(false);
-      onClose();
-    }, 1200);
+    onClose();
   };
 
   // Sort debts for Snowball (smallest remaining amount first) vs Avalanche (dueDate / largest urgency)

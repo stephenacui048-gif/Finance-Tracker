@@ -49,7 +49,6 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ onApplied })
   const initialBase = monthlyIncome > 0 ? monthlyIncome : (settings.monthlyIncomeTarget || 3_000_000);
   const [inputIncomeStr, setInputIncomeStr] = useState<string>(String(initialBase));
   const [showDetailedList, setShowDetailedList] = useState<boolean>(true);
-  const [appliedNotification, setAppliedNotification] = useState<string | null>(null);
 
   // Custom sliders for custom mode
   const [customNeeds, setCustomNeeds] = useState<number>(50);
@@ -188,22 +187,27 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ onApplied })
     setCategoryOverrides({});
   };
 
-  const handleApplyToBudgets = () => {
-    const newBudgets: MonthlyBudget[] = calculatedItems.map((item) => ({
-      category: item.category,
-      monthlyLimit: item.amount,
-    }));
+  const handleApplyToBudgets = (overrideMethodId?: BudgetingMethodType) => {
+    const targetMethod = overrideMethodId || selectedMethodId;
+    let presetsToApply: MonthlyBudget[] = [];
 
-    applyCustomBudgets(newBudgets, selectedMethodId);
-    setAppliedNotification(
-      `Berhasil menerapkan metode ${currentMethodDef.shortName} untuk ${newBudgets.length} pos anggaran!`
-    );
+    if (targetMethod === 'custom') {
+      presetsToApply = calculatedItems.map((item) => ({
+        category: item.category,
+        monthlyLimit: item.amount,
+      }));
+    } else {
+      presetsToApply = generateBudgetPresetForMethod(targetMethod, numericIncome);
+    }
 
+    applyCustomBudgets(presetsToApply, targetMethod);
     if (onApplied) onApplied();
+  };
 
-    setTimeout(() => {
-      setAppliedNotification(null);
-    }, 4500);
+  const handleInstantSelectMethod = (methodId: BudgetingMethodType) => {
+    setSelectedMethodId(methodId);
+    setCategoryOverrides({});
+    handleApplyToBudgets(methodId);
   };
 
   return (
@@ -229,18 +233,19 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ onApplied })
           </div>
 
           <button
-            onClick={handleApplyToBudgets}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-all shadow-md active:scale-95 shrink-0"
+            type="button"
+            onClick={() => handleApplyToBudgets()}
+            className="flex items-center justify-center gap-2 px-4 py-2 apple-glass-control bg-white/15 hover:bg-white/25 text-white rounded-full text-xs font-bold transition-all active:scale-95 shrink-0"
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>Terapkan ke Anggaran</span>
+            <span>Simpan Penyesuaian</span>
           </button>
         </div>
 
-        {/* Method Selector Pills */}
+        {/* Method Selector Pills - Instant Apply, No Notification */}
         <div className="mt-5 pt-4 border-t border-neutral-700/80">
           <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-2">
-            Pilih Formula / Metode Budgeting:
+            Pilih Metode Penganggaran (Langsung Tampil &amp; Terapkan):
           </label>
           <div className="flex flex-wrap gap-2">
             {BUDGETING_METHODS.map((method) => {
@@ -248,17 +253,15 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ onApplied })
               return (
                 <button
                   key={method.id}
-                  onClick={() => {
-                    setSelectedMethodId(method.id);
-                    setCategoryOverrides({});
-                  }}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
+                  type="button"
+                  onClick={() => handleInstantSelectMethod(method.id)}
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-400/50'
-                      : 'bg-neutral-800/90 text-neutral-300 hover:bg-neutral-700 hover:text-white border border-neutral-700'
+                      ? 'bg-[#007AFF] text-white shadow-sm ring-2 ring-sky-400/50'
+                      : 'bg-white/10 text-neutral-200 hover:bg-white/20 border border-white/15'
                   }`}
                 >
-                  <Layers className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-neutral-400'}`} />
+                  <Layers className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-neutral-300'}`} />
                   <span>{method.shortName}</span>
                 </button>
               );
@@ -266,38 +269,20 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ onApplied })
 
             {/* Custom Option */}
             <button
-              onClick={() => {
-                setSelectedMethodId('custom' as BudgetingMethodType);
-                setCategoryOverrides({});
-              }}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
+              type="button"
+              onClick={() => handleInstantSelectMethod('custom' as BudgetingMethodType)}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 selectedMethodId === 'custom'
-                  ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-400/50'
-                  : 'bg-neutral-800/90 text-neutral-300 hover:bg-neutral-700 hover:text-white border border-neutral-700'
+                  ? 'bg-[#007AFF] text-white shadow-sm ring-2 ring-sky-400/50'
+                  : 'bg-white/10 text-neutral-200 hover:bg-white/20 border border-white/15'
               }`}
             >
               <Sliders className="w-3.5 h-3.5" />
-              <span>Kustom Sendiri</span>
+              <span>Kustom</span>
             </button>
           </div>
         </div>
       </div>
-
-      {/* Applied Feedback Banner */}
-      {appliedNotification && (
-        <div className="p-3 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between animate-fade-in">
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-600" />
-            <span>{appliedNotification}</span>
-          </div>
-          <button
-            onClick={() => setAppliedNotification(null)}
-            className="text-xs text-emerald-700 hover:underline font-bold"
-          >
-            Tutup
-          </button>
-        </div>
-      )}
 
       {/* Main Controls Section */}
       <div className="p-5 md:p-6 space-y-6">
@@ -651,11 +636,12 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ onApplied })
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <button
-              onClick={handleApplyToBudgets}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95"
+              type="button"
+              onClick={() => handleApplyToBudgets()}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-b from-[#007AFF] to-[#0055D4] hover:brightness-110 text-white rounded-full text-xs font-bold apple-icon-squircle transition-all active:scale-95"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Terapkan Metode Ini ({currentMethodDef.shortName})</span>
+              <span>Simpan Perubahan ({currentMethodDef.shortName})</span>
             </button>
           </div>
         </div>

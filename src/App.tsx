@@ -44,10 +44,17 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex flex-col text-neutral-900">
+    <div className="liquid-app-shell min-h-screen bg-gradient-to-br from-[#e7eef8] via-[#eef3fb] to-[#dfe9f6] flex flex-col text-slate-900 relative overflow-x-hidden">
+      {/* Spatial Ambient Light Orbs for Apple Liquid Glass Refraction */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-sky-400/25 blur-[120px]" />
+        <div className="absolute top-1/3 -right-28 w-[440px] h-[440px] rounded-full bg-indigo-400/20 blur-[120px]" />
+        <div className="absolute -bottom-32 left-1/3 w-[420px] h-[420px] rounded-full bg-emerald-300/20 blur-[120px]" />
+      </div>
+
       {/* Offline Status Bar when disconnected */}
       {!isOnline && (
-        <div className="bg-amber-600 text-white px-4 py-2 text-xs flex items-center justify-between shadow-sm">
+        <div className="relative z-20 bg-amber-500/90 backdrop-blur-md text-white px-4 py-2 text-xs flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2 max-w-4xl mx-auto">
             <span className="font-bold">⚡ Mode Offline Aktif:</span>
             <span>
@@ -64,12 +71,12 @@ const AppContent: React.FC = () => {
       />
 
       {/* Main Container */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto">
+      <div className="relative z-10 flex-1 flex max-w-7xl w-full mx-auto px-2 sm:px-4 lg:px-6 gap-4">
         {/* Desktop Sidebar */}
         <Sidebar currentTab={currentTab} onSelectTab={setCurrentTab} />
 
         {/* Viewport Content */}
-        <main className="flex-1 p-4 md:p-6 lg:p-8 pb-20 md:pb-8 overflow-x-hidden">
+        <main className="flex-1 py-4 md:py-6 pb-24 md:pb-8 overflow-x-hidden">
           {currentTab === 'dashboard' && (
             <DashboardView
               onSelectTab={setCurrentTab}
@@ -111,10 +118,10 @@ const AppContent: React.FC = () => {
       {/* Floating Action Button for Mobile */}
       <button
         onClick={() => handleOpenQuickAdd('expense')}
-        className="md:hidden fixed bottom-16 right-4 z-40 w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-lg active:scale-95 transition-all"
+        className="md:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-b from-[#007AFF] to-[#0055D4] hover:brightness-110 text-white flex items-center justify-center apple-icon-squircle active:scale-95 transition-all"
         aria-label="Catat Transaksi Baru"
       >
-        <Plus className="w-6 h-6 stroke-[2.5]" />
+        <Plus className="w-6 h-6 stroke-[2.2]" />
       </button>
 
       {/* Mobile Navigation Bar */}

@@ -37,6 +37,8 @@ import { TransferModal } from '../components/modals/TransferModal';
 import { AndroidConnectModal } from '../components/modals/AndroidConnectModal';
 import { InteractiveExpenseChart } from '../components/charts/InteractiveExpenseChart';
 import { InteractiveBudgetChart } from '../components/charts/InteractiveBudgetChart';
+import { AppleIcon } from '../components/ui/AppleIcon';
+import { BUDGETING_METHODS } from '../data/budgetingMethods';
 
 interface DashboardViewProps {
   onSelectTab: (tab: NavTab) => void;
@@ -70,6 +72,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     healthScore,
     studentRunway,
     campusBills,
+    selectedBudgetingMethod,
   } = useFinance();
 
   const unpaidCampusBills = campusBills.filter((b) => !b.isPaid);
@@ -793,6 +796,94 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span className="text-xs md:text-sm font-extrabold text-neutral-900 tabular-nums block">
                     {formatIDR(acc.balance)}
                   </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* BATAS-BATAS PENGANGGARAN BULAN INI                       */}
+      {/* ======================================================== */}
+      <section className="bg-white rounded-3xl border border-neutral-200/90 p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <AppleIcon icon={Scale} color="green" size="md" />
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Batas Penganggaran Bulan Ini
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full apple-glass-control text-[10px] font-bold text-[#007AFF]">
+                  {BUDGETING_METHODS.find((m) => m.id === selectedBudgetingMethod)?.shortName || '50/30/20'}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
+                Plafon Total: <strong className="text-slate-800">{formatIDR(budgetSummary.totalBudget)}</strong> • Terpakai:{' '}
+                <strong className="text-slate-800">{formatIDR(budgetSummary.totalSpent)}</strong> • Sisa:{' '}
+                <strong className={budgetSummary.totalRemaining < 0 ? 'text-[#FF3B30]' : 'text-[#34C759]'}>
+                  {formatIDR(budgetSummary.totalRemaining)}
+                </strong>
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => onSelectTab('budget')}
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full apple-glass-control text-xs font-semibold text-slate-800 self-start sm:self-auto cursor-pointer"
+          >
+            <span>Atur Metode &amp; Batas</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {budgetSummary.items.slice(0, 6).map((item) => {
+            const isOver = item.remaining < 0;
+            return (
+              <div
+                key={item.category}
+                onClick={() => onSelectTab('budget')}
+                className="p-3.5 rounded-2xl bg-white/55 border border-white/75 hover-lift cursor-pointer space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-900 truncate">{item.category}</span>
+                  <span className="text-[10px] font-bold text-slate-500 tabular-nums shrink-0">
+                    {Math.round(item.percentageUsed)}%
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-between text-[11px] tabular-nums">
+                  <span className="text-slate-500">
+                    Batas: <strong className="text-slate-900">{formatIDR(item.monthlyLimit)}</strong>
+                  </span>
+                  <span
+                    className={`font-bold ${
+                      isOver
+                        ? 'text-[#FF3B30]'
+                        : item.status === 'yellow'
+                        ? 'text-[#FF9500]'
+                        : 'text-[#34C759]'
+                    }`}
+                  >
+                    {isOver ? `-${formatIDR(Math.abs(item.remaining))}` : `Sisa ${formatIDR(item.remaining)}`}
+                  </span>
+                </div>
+
+                <div className="w-full h-2 rounded-full bg-slate-200/70 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, item.percentageUsed)}%`,
+                      backgroundColor:
+                        item.status === 'red'
+                          ? '#FF3B30'
+                          : item.status === 'yellow'
+                          ? '#FF9500'
+                          : '#34C759',
+                    }}
+                  />
                 </div>
               </div>
             );

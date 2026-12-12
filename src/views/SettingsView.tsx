@@ -42,6 +42,7 @@ export const SettingsView: React.FC = () => {
     deleteRecurring,
     processRecurringEntry,
     resetToDemoData,
+    resetTransactionsAndWallets,
     clearAllData,
     exportDataJSON,
     importDataJSON,
@@ -94,6 +95,7 @@ export const SettingsView: React.FC = () => {
 
   // Confirmation dialogs
   const [showConfirmResetDemo, setShowConfirmResetDemo] = useState(false);
+  const [showConfirmResetTxWallets, setShowConfirmResetTxWallets] = useState(false);
   const [showConfirmClearAll, setShowConfirmClearAll] = useState(false);
 
   // JSON import feedback
@@ -877,7 +879,7 @@ export const SettingsView: React.FC = () => {
           <h3 className="text-sm font-bold">Zona Bahaya & Reset Data</h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 rounded-xl border border-neutral-200 bg-neutral-50/50 space-y-2">
             <h4 className="text-xs font-bold text-neutral-900">Kembalikan Data Contoh (Demo Mahasiswa)</h4>
             <p className="text-[11px] text-neutral-500 leading-relaxed">
@@ -892,10 +894,24 @@ export const SettingsView: React.FC = () => {
             </button>
           </div>
 
+          <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/30 space-y-2">
+            <h4 className="text-xs font-bold text-amber-950">Reset Transaksi &amp; Wallet</h4>
+            <p className="text-[11px] text-amber-800/80 leading-relaxed">
+              Menghapus semua data transaksi dan dompet/rekening yang ada tanpa menghapus anggaran &amp; pengaturanmu.
+            </p>
+            <button
+              onClick={() => setShowConfirmResetTxWallets(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-xs cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Reset Transaksi &amp; Wallet</span>
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-rose-200 bg-rose-50/20 space-y-2">
             <h4 className="text-xs font-bold text-rose-950">Mulai dari Nol (Hapus Seluruh Data)</h4>
             <p className="text-[11px] text-rose-800/80 leading-relaxed">
-              Menghapus semua transaksi, target tabungan, dan anggaran dari browser untuk memulai catatan pribadi barumu.
+              Menghapus semua transaksi, dompet, target tabungan, dan anggaran dari browser untuk memulai catatan pribadi barumu.
             </p>
             <button
               onClick={() => setShowConfirmClearAll(true)}
@@ -931,6 +947,34 @@ export const SettingsView: React.FC = () => {
                 className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs"
               >
                 Ya, Muat Data Demo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showConfirmResetTxWallets && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/60 backdrop-blur-xs">
+          <div className="relative w-full max-w-sm bg-white rounded-xl shadow-2xl border border-amber-200 p-5 space-y-3">
+            <h3 className="text-sm font-bold text-amber-950">Konfirmasi Reset Transaksi &amp; Wallet</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Semua data transaksi dan semua wallet/rekening yang ada akan dihapus permanen. Pengaturan &amp; batas anggaran tetap dipertahankan.
+            </p>
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                onClick={() => setShowConfirmResetTxWallets(false)}
+                className="px-3 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => {
+                  resetTransactionsAndWallets();
+                  setShowConfirmResetTxWallets(false);
+                }}
+                className="px-4 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-xs cursor-pointer"
+              >
+                Ya, Hapus Transaksi &amp; Wallet
               </button>
             </div>
           </div>

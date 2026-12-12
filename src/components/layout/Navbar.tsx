@@ -39,14 +39,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuickAdd, onOpenNotificati
   const displayMonth = `${monthNames[parseInt(monthNumStr, 10) - 1]} ${yearStr}`;
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-8 bg-white border-b border-neutral-200">
-      {/* Zone 1: Single text wordmark */}
+    <header className="sticky top-3 z-30 w-full px-2 sm:px-4 lg:px-6">
+      <div className="max-w-7xl mx-auto flex items-center justify-between h-14 md:h-16 px-4 md:px-6 rounded-[24px] liquid-glass-pill">
+      {/* Zone 1: Apple-style Squircle Logo + Wordmark */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-base shadow-sm">
+        <div className="flex items-center justify-center w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#34C759] to-[#248A3D] text-white font-bold text-sm apple-icon-squircle">
           Rp
         </div>
-        <span className="text-base md:text-lg font-bold tracking-tight text-neutral-900 whitespace-nowrap">
-          Student Finance Tracker
+        <span className="text-sm md:text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
+          Student Finance
         </span>
       </div>
 
@@ -54,18 +55,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuickAdd, onOpenNotificati
       <div className="flex items-center gap-1.5 md:gap-2">
         <button
           onClick={handlePrevMonth}
-          className="p-1.5 text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 rounded-md transition-colors"
+          className="p-1.5 text-slate-600 hover:text-slate-900 apple-glass-control rounded-full"
           title="Bulan sebelumnya"
           aria-label="Bulan sebelumnya"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <span className="text-xs md:text-sm font-semibold text-neutral-800 tabular-nums px-2 py-1 bg-neutral-100/70 rounded-md whitespace-nowrap">
+        <span className="text-xs md:text-sm font-bold text-slate-800 tabular-nums px-3 py-1 apple-glass-control rounded-full whitespace-nowrap">
           {displayMonth}
         </span>
         <button
           onClick={handleNextMonth}
-          className="p-1.5 text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 rounded-md transition-colors"
+          className="p-1.5 text-slate-600 hover:text-slate-900 apple-glass-control rounded-full"
           title="Bulan berikutnya"
           aria-label="Bulan berikutnya"
         >
@@ -74,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuickAdd, onOpenNotificati
         {activeMonth !== getCurrentMonthString() && (
           <button
             onClick={() => setActiveMonth(getCurrentMonthString())}
-            className="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+            className="text-[11px] font-bold text-[#007AFF] apple-glass-control px-2.5 py-1 rounded-full cursor-pointer"
             title="Kembali ke bulan berjalan saat ini"
           >
             Bulan Ini
@@ -139,12 +140,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuickAdd, onOpenNotificati
         {/* Notifications button */}
         <button
           onClick={onOpenNotifications}
-          className="relative p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
+          className="relative p-2 text-slate-700 hover:text-slate-950 apple-glass-control rounded-full"
           aria-label="Lihat Notifikasi"
         >
-          <Bell className="w-5 h-5" />
+          <Bell className="w-4 h-4" strokeWidth={1.9} />
           {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-rose-500 rounded-full">
+            <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-[#FF3B30] rounded-full">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -153,12 +154,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenQuickAdd, onOpenNotificati
         {/* Primary CTA */}
         <button
           onClick={onOpenQuickAdd}
-          className="flex items-center gap-1.5 px-3 md:px-4 py-2 text-xs md:text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-lg transition-colors shadow-sm whitespace-nowrap"
+          className="flex items-center gap-1.5 px-3.5 md:px-4 py-2 text-xs font-bold text-white bg-gradient-to-b from-[#007AFF] to-[#0055D4] hover:brightness-110 rounded-full apple-icon-squircle transition-all active:scale-95 whitespace-nowrap"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" strokeWidth={2.2} />
           <span className="hidden sm:inline">Tambah Transaksi</span>
           <span className="sm:hidden">Tambah</span>
         </button>
+      </div>
       </div>
 
       {/* Android Connection Modal */}
